@@ -609,15 +609,10 @@ function landscape(){
  };
  grad(0,194,['#ecb6ce','#ffd6cd','#ffede1','#fff1bf']);
  let sun=W*.72;
- let haze=c.createRadialGradient(sun,150,5,sun,150,95);haze.addColorStop(0,'#fffde2');haze.addColorStop(1,'#fff9cf00');rect(-40,0,W+80,199,haze);
- disk(sun,149,17,17,'#fffee6');
- for(let j=0;j<34;j++){
-  let x=r()*(W+80)-40,y=r()*120+19;
-  rect(x-19,y+2,30+r()*38,1,'#fff7e743');
-  for(let i=0;i<6;i++){
-   let w=3+r()*12;disk(x+r()*33,y-w*.22,w,w*.33,'#fff7eb47')
-  }
- }
+ init(skyline).drawImage(hills,-40,0);
+ c=init(mountains);
+ clouds=Array.from({length:19},()=>[r()*(W+220),20+r()*114,4+Math.floor(r()*10),r()]);
+ windfall=Array.from({length:Math.ceil(W/6)},()=>[r()*(W+90),r()*305,r()]);
  function bushes(x,y,w,col,light){
   disk(x,y,w,w*.82,col);
   for(let j=0;j<w*2;j++){
@@ -657,7 +652,7 @@ function landscape(){
   }
   c.restore()
  }
- c=init(grove);
+ init(grove);c=init(windCanvas);
  // Flowering banks, with branches framing the sky.
  for(let side=0;side<2;side++){
   c.save();if(side){c.translate(W,0);c.scale(-1,1)}
@@ -701,9 +696,66 @@ function landscape(){
  }
  init(spark);places=Array.from({length:84},()=>[r()*W,r(),r()*TAU]);
 }
+const windCanvas=document.createElement('canvas'),skyline=document.createElement('canvas'),mountains=document.createElement('canvas');
+let clouds=[],birds=[],windfall=[];
+function animateScene(t,s,x,y,zoom,n){
+ const W=widthGrid,c=hills.getContext('2d'),bank=grove.getContext('2d');
+ const px=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ const orb=(x,y,w,h,col)=>{for(let j=-h;j<=h;j++){let d=w*Math.sqrt(1-j*j/(h*h));px(x-d,y+j,2*d+1,1,col)}};
+ const clock=t*.15+s*.92,sun=W*(.7+.095*sin(clock)),sy=130+sin(clock*1.23)*12;
+ c.drawImage(skyline,-40,0);
+ const light=c.createRadialGradient(sun,sy,8,sun,sy,93+sin(t)*7);
+ light.addColorStop(0,'#fffedf');light.addColorStop(.45,'#ffe7a673');light.addColorStop(1,'#ffdf9200');
+ px(-40,0,W+80,202,light);orb(sun,sy,15,15,'#fffde5');
+ for(const [u,v,r,z] of clouds){
+  const X=(u+t*(2.5+z*5)+s*23*z)%(W+220)-110,Y=v+sin(t*.36+u)*2;
+  c.globalAlpha=.36+z*.37;
+  for(let j=0;j<r;j++){
+   const a=Math.round(r*(1-j/r));
+   px(X-a*1.85,Y-j,2*a+6,1,'#fff8ef');
+   if(j<r*.7)px(X+8-a*.77,Y-j,1.9*a+3,1,'#fff7e9');
+  }
+  px(X-r*2.4,Y+1,4*r+6,2,'#fff5e4');px(X-r*3,Y+4,r*2,1,'#fff7ed');c.globalAlpha=1
+ }
+ for(let i=0;i<5;i++){
+  const bx=(t*8+W*.15+s*18)%(W+159)-33-i*9,by=112+sin(.42*t)*8-i*3+Math.abs(2-i)*6;
+  const flap=Math.round(2*sin(t*5+i*.7));
+  px(bx,by,2,1,'#925477');for(let d of [-1,1]){px(bx+2*d,by+flap*.5,2,1,'#a26883');px(bx+3*d,by+flap,1,1,'#a26883')}
+ }
+ c.drawImage(mountains,-40,0);
+ // Broken reflections of the shoreline, displaced independently across the lake.
+ for(let j=0;j<92;j++){
+  const q=sin(j*.67+t*2.2)+sin(j*.31-t*1.5)+sin(j*1.31-t*2.7);
+  const v=187+j,spread=5+j*.28;
+  c.globalAlpha=.28*(1-j/92);
+  c.drawImage(mountains,0,186-Math.floor(j*.65),W+80,1,Math.round(-40+q*(1+j*.025)),v,W+80,1);
+  c.globalAlpha=.38+.15*q;
+  if(q>-.3)px(sun+spread*sin(j*23+.5*t)+q*2,v,Math.max(1,spread*(.46+q*.23)),1,'#fffbd8');
+ }
+ c.globalAlpha=1;
+ for(const [u,v,r] of windfall){
+  let p=(u+t*(6+r*6)+s*17)%(W+90)-45,dy=(v+t*(4+7*r)+s*26)%305;
+  if(dy>186&&dy<271){
+   px(p,dy,3,1,'#ed82a3');px(p+1,dy-1,2,1,'#ffb3be');
+   px(p-3,dy+1,6,1,'#fff8e399')
+  }else{
+   let a=p+sin(dy*.14+v)*6;px(a,dy,1+Math.abs(Math.round(sin(t*2+u)*2)),1,'#fb82a0');px(a+1,dy-1,1,1,'#ffaac4')
+  }
+ }
+ bank.clearRect(-40,0,W+80,300);
+ const gust=sin(t*1.12)+.42*sin(t*2.51)+.25*sin(t*.52);
+ for(let i=0;i<300;i++){
+  if(i>111&&i<213)continue;
+  const amount=i<112?i/64:Math.max(0,(294-i)/32);
+  const offset=Math.round((gust+sin(i*.08-t*1.9)*.75)*amount*1.85);
+  bank.drawImage(windCanvas,0,i,W+80,1,offset-40,i,W+80,1)
+ }
+}
+
 landscape();addEventListener('resize',landscape);
 function breeze(t,s,x,y,zoom,n){
- const W=widthGrid,c=spark.getContext('2d'),cam=(sin(s*1.74)*12+12*x);
+ const W=widthGrid,c=spark.getContext('2d'),cam=(sin(s*1.74)*12+12*x+sin(t*.43)*5);
+ animateScene(t,s,x,y,zoom,n);
  hills.style.transform='translateX('+cam*.33+'px) scale('+(1+.045*zoom)+')';
  grove.style.transform='translate3d('+cam*1.25+'px,'+(Math.max(0,y)*8)+'px,0) scale('+(1+.088*zoom)+')';
  c.clearRect(-40,0,W+80,300);
