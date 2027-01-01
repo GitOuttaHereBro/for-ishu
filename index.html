@@ -314,7 +314,7 @@ dialog[open]::backdrop{animation:ink .45s both;background:#45152b77}
 <section class="side right" aria-label="Movie" data-page="tikit"><small>doomsday</small><h2>bbu meri <em>tikit?</em></h2><p>haan bhai kruga mai 😭<br>4dx hi na?</p><button id="date" class="btn">haan</button></section>
 <section class="side" aria-label="19 dec" data-page="flower"><small>19 dec</small><h2>ye <em>vala?</em></h2><p>“that flower is so pretty”</p><button class="btn" id="color">dusra dikhao</button></section>
 <section class="side right" aria-label="Photo booth" data-page="photos"><small>tu or mai</small><h2>ek <em>photo?</em></h2><p id="caption">idhr dekh na 😭</p><button class="btn" id="pose">pose change</button> <button class="btn" id="save">save ↓</button></section>
-<section aria-label="i love you" data-page="ishu"><button class="btn" id="read">chitthi kholo ♡</button><button class="btn" id="bloom">phool dekho ✿</button></section>
+<section aria-label="i love you" data-page="ishu"><button class="btn" id="read">chitthi kholo ♡</button></section>
 <div class="prop" id="msgs"><span>Gc mein add cyu kra tha pr</span><span>ese hi vhi mile the hum</span><span>isiliye</span><span id="ew" hidden>Eww</span></div>
 <div class="prop" id="paper"><div>anatomy　 ✎</div>01. metacarpal ?<br>02. brachial plexus ?<br><b id="name">♡</b></div>
 
@@ -331,154 +331,7 @@ dialog[open]::backdrop{animation:ink .45s both;background:#45152b77}
 <p>missu. muh se bhi boluga type bhi kruga<br>iloveyouuu ❤️</p>
 <span class="hand">rishi</span></dialog>
 
-<dialog id="print"><button class="close" aria-label="Close photo" onclick="this.parentNode.close()">×</button><img alt="smart + gawar(dumbahh)"><a class="btn" id="png">save photo ↓</a></dialog><style>
-[data-page=ishu]{display:flex;justify-content:center;gap:10px}
-#bloom{margin:0;background:#fff6e7;color:#991539;border-color:white}
-@media(max-width:500px),(max-height:500px){#read,#bloom{padding:10px 11px;font-size:clamp(11px,3.55vw,14px)}}
-dialog#roseLoop:not(#print){inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border-radius:0;background:radial-gradient(ellipse at center,#481125 0%,#1b0614 49%,#09040d 90%);color:#ffe2cb;overflow:hidden;animation:none}
-dialog#roseLoop:not(#print)::before{display:none}
-#roseLoop canvas{display:block;width:100%;height:100%}
-#roseLoop button{position:absolute;background:#35131dc9;border:1px solid #ffdfca57;border-radius:40px;padding:10px 17px;font-size:14px;min-height:44px}
-#roseLoop .back{top:max(16px,env(safe-area-inset-top));right:18px;font:22px/1 sans-serif;width:44px;padding:0}
-#roseLoop .play{bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
-#roseLoop .name{position:absolute;top:78%;width:100%;text-align:center;font:clamp(32px,min(12vw,7vh),80px)/1 scriptFont;transform:rotate(-6deg);text-shadow:0 0 24px #ff6688}
-</style>
-<dialog id="roseLoop" aria-label="I love you, Ishu">
-<canvas role="img" aria-label="I LOVE YOU written in tiny flowers"></canvas>
-<div class="name">ishu ♡</div>
-<button class="back" aria-label="Back to bouquet">×</button><button class="play">pause</button>
-</dialog>
-<script>
-/* Original canvas scene inspired by Argupta99/creative-code-reels, i-love-you-flowers */
-(()=>{
- const modal=document.getElementById('roseLoop'), screen=modal.querySelector('canvas'), ctx=screen.getContext('2d'),
- control=modal.querySelector('.play'), name=modal.querySelector('.name'), motion=matchMedia('(prefers-reduced-motion: reduce)');
- const tau=Math.PI*2, {sin,cos}=Math;
- let seed=1926, flowers=[], tunnel=[], dust=[], sprites=[], id=0, clock=0, last=0, playing=false;
- const random=()=> (seed=seed*16807%2147483647)/2147483647;
- function ease(v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
- function surface(size){const c=document.createElement('canvas');c.width=c.height=size;return c}
- // Paint each variety once, including fine filaments and petal veins.
- function blossom(tip,mid,base,big=false){
-  const c=surface(big?768:80), p=c.getContext('2d'), unit=c.width/2;
-  p.translate(unit,unit);p.scale(unit,unit);
-  const g=p.createLinearGradient(0,0,0,-1);
-  g.addColorStop(0,base);g.addColorStop(.48,mid);g.addColorStop(.95,tip);
-  for(let layer=0;layer<2;layer++){
-   const count=big?10:6;
-   for(let j=0;j<count;j++){
-    p.rotate(tau/count);p.save();p.scale(1,.9+random()*.1);
-    p.beginPath();p.moveTo(0,0);p.bezierCurveTo(-.16,-.15,-.52,-.77,-.04,-.98);
-    p.bezierCurveTo(.39,-.91,.27,-.37,0,0);
-    p.fillStyle=g;p.fill();p.strokeStyle=tip;p.lineWidth=.012;p.stroke();
-    if(big)for(let k=-8;k<=8;k++){
-     p.beginPath();p.moveTo(0,-.09);p.quadraticCurveTo(k*.048,-.58,k*.016-.04,-.94+random()*.15);
-     p.strokeStyle='#fff6ca40';p.lineWidth=.003;p.stroke()
-    }
-    p.restore()
-   }
-   p.scale(.7,.7);p.rotate(Math.PI/count)
-  }
-  for(let i=0;i<26;i++){
-   p.rotate(2.4);const d=.12+random()*.38;
-   p.strokeStyle='#ffe591';p.lineWidth=.018;p.beginPath();p.moveTo(0,0);p.lineTo(d,0);p.stroke();
-   p.fillStyle='#fff6b7';p.beginPath();p.arc(d,0,.054,0,tau);p.fill()
-  }
-  return c
- }
- function build(){
-  sprites=[['#ffa4a4','#e31c42','#5c001c'],['#ff7979','#ae032d','#370016'],['#fff0cb','#ff7790','#a81740'],['#ffd6c5','#f34169','#660636'],['#fffce7','#ffab77','#c62c51',true]].map(a=>blossom(...a));
-  const mask=surface(640).getContext('2d',{willReadFrequently:true});
-  mask.textAlign='center';mask.fillStyle='white';
-  for(const [word,y,width] of [['I',144,100],['LOVE',342,578],['YOU',542,474]]){
-   mask.font=word==='I'?'bold 198px Georgia,serif':'900 211px Arial,sans-serif';
-   mask.fillText(word,320,y,width)
-  }
-  const pixels=mask.getImageData(0,0,640,640).data;
-  for(let y=1;y<560;y+=6)for(let x=1;x<639;x+=6){
-   if(!pixels[(640*y+x)*4+3])continue;
-   const v=random(),z=random();
-   flowers.push({x:x-320+random()*4,y:y-270+random()*4,z:z*20,s:10+random()*7,k:v<.055?2:v<.32?3:v<.57?1:0})
-  }
-  flowers.sort((a,b)=>a.z-b.z);
-  for(let j=0;j<810;j++)tunnel.push({a:random()*tau,r:95+random()*80,z:1140-j*1.4,k:random()<.2?3:1,s:20+random()*35});
-  for(let i=0;i<160;i++)dust.push([random(),random(),random()])
- }
- function resize(){
-  const scale=Math.min(devicePixelRatio,2,Math.sqrt(1900000/(modal.clientWidth*modal.clientHeight)));
-  screen.width=Math.round(modal.clientWidth*scale);screen.height=Math.round(modal.clientHeight*scale)
- }
- function draw(){
-  const w=screen.width,h=screen.height,u=Math.min(w/710,h/1010),t=clock%14;
-  ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#ffdbad';
-  for(const [x,y,k] of dust){
-   ctx.globalAlpha=.36+.3*sin(t*tau/7+x*50);
-   ctx.beginPath();ctx.arc(x*w+u*12*sin(t*tau/14+k*30),y*h+u*18*cos(t*tau/14+x*30),u*(.6+2*k),0,tau);ctx.fill()
-  }
-  const dive=ease((t-3)/4), emerge=ease((t-8)/4), tilt=(dive-emerge)*1.48;
-  const focus=dive-emerge, zoom=1+3*focus;
-  const cx=w/2,cy=h*.445+focus*h*.055;
-  name.style.opacity=1-ease((focus-.01)*6);
-  if(t<7||t>8){
-   const light=1-ease((dive-emerge-.58)/.42);
-   const yaw=.105*sin(t*tau/14);
-   for(const f of flowers){
-    const z=f.z-f.x*yaw, y=f.y+300*focus;
-    const q=900/(900+sin(tilt)*y-cos(tilt)*z)*u*zoom;
-    const size=f.s*q,px=cx+f.x*q,py=cy+(y*cos(tilt)+z*sin(tilt))*q;
-    if(px<-size||px>w+size||py>h+size)continue;
-    ctx.globalAlpha=light*(.72+.014*f.z);
-    ctx.drawImage(sprites[f.k],px-size/2,py-size/2,size,size)
-   }
-  }
-  if(t>5.7&&t<9.3){
-   const travel=(t-5.7)/3.6;
-   for(const f of tunnel){
-    const depth=f.z+540-1770*travel;
-    if(depth<18)continue;
-    const q=380*u/depth,a=f.a+travel*1.8,s=q*f.s;
-    ctx.globalAlpha=ease(travel*5)*ease((1-travel)*4)*ease(1-depth/960);
-    ctx.drawImage(sprites[f.k],cx+cos(a)*q*f.r-s/2,h/2+sin(a)*q*f.r-s/2,s,s)
-   }
-  }
-  const away=ease((t-5.65)/1.25), back=ease((t-7.6)/1.55);
-  if(away<1||back>0){
-   ctx.save();ctx.globalAlpha=away<1?1-ease((away-.65)/.35):back;
-   ctx.translate(cx,cy-300*u*zoom*(1-focus));
-   ctx.rotate(.45*sin(t*tau/14)+focus*1.1);
-   const r=u*(48+3*sin(t*tau/7))*zoom*(away<1?1+away*8:back);
-   ctx.scale(r,r);
-   const glow=ctx.createRadialGradient(0,0,0,0,0,2);
-   glow.addColorStop(0,'#fff6bd');glow.addColorStop(.45,'#ff794f77');glow.addColorStop(1,'#f2294700');
-   ctx.fillStyle=glow;ctx.fillRect(-2,-2,4,4);
-   ctx.drawImage(sprites[4],-1,-1,2,2);ctx.restore()
-  }
-  ctx.globalAlpha=1
- }
- function tick(now){
-  id=0;if(!playing||document.hidden||!modal.open)return;
-  if(last)clock+=Math.min(now-last,80)/1000;
-  last=now;draw();id=requestAnimationFrame(tick)
- }
- function sync(){
-  cancelAnimationFrame(id);last=0;
-  control.textContent=playing?'pause':'play';
-  if(modal.open&&playing&&!document.hidden)id=requestAnimationFrame(tick)
- }
- document.getElementById('bloom').onclick=()=>{
-  modal.showModal();if(!sprites.length)build();
-  clock=0;playing=!motion.matches;resize();draw();sync()
- };
- control.onclick=()=>{playing=!playing;sync()};
- modal.querySelector('.back').onclick=()=>modal.close();
- modal.addEventListener('close',()=>{sync();screen.width=1;screen.height=1});
- document.addEventListener('visibilitychange',sync);
- addEventListener('resize',()=>{if(modal.open){resize();draw()}});
- motion.addEventListener('change',()=>{if(modal.open&&motion.matches){playing=false;clock=0;sync();draw()}});
-})();
-</script>
-<script>
+<dialog id="print"><button class="close" aria-label="Close photo" onclick="this.parentNode.close()">×</button><img alt="smart + gawar(dumbahh)"><a class="btn" id="png">save photo ↓</a></dialog><script>
 const $=s=>document.querySelector(s);
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos;
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -1281,7 +1134,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?pause():wake())
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',wake);
 function frame(ms){
  frameID=0;
- if(document.hidden||letter.open||printView.open||document.getElementById("roseLoop").open)return;
+ if(document.hidden||letter.open||printView.open)return;
  frameID=requestAnimationFrame(frame);
  const still=reduced.matches,target=progress();
  if(still&&last>0&&target===pos&&prev>=0){pause();return}
